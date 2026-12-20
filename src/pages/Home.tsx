@@ -1,32 +1,28 @@
 import { motion } from 'framer-motion'
-import { Nav } from '../components/Nav'
-import { Hero } from '../components/Hero'
-import { About } from '../components/About'
-import { Expertise } from '../components/Expertise'
-import { Focus } from '../components/Focus'
-import { Experience } from '../components/Experience'
-import { Projects } from '../components/Projects'
-import { Contact } from '../components/Contact'
-import { Footer } from '../components/Footer'
+import { AboutSection } from '../components/atelier/AboutSection'
+import { BeyondSection } from '../components/atelier/BeyondSection'
+import { CapabilitiesSection } from '../components/atelier/CapabilitiesSection'
+import { CinematicHero } from '../components/atelier/CinematicHero'
+import { ContactSection } from '../components/atelier/ContactSection'
+import { PlaygroundSection } from '../components/atelier/PlaygroundSection'
+import { ProjectsSection } from '../components/atelier/ProjectsSection'
 
 export function Home() {
   return (
-    <motion.div
+    <motion.main
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35 }}
+      className="min-h-screen w-full bg-[#10110F] text-[#EAE9E2]"
     >
-      <Nav />
-      <main>
-        <Hero />
-        <About />
-        <Expertise />
-        <Focus />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </motion.div>
+      <CinematicHero />
+      <AboutSection />
+      <ProjectsSection />
+      <PlaygroundSection />
+      <BeyondSection />
+      <CapabilitiesSection />
+      <ContactSection />
+    </motion.main>
   )
 }

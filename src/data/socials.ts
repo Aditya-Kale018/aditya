@@ -1,19 +1,29 @@
 export interface SocialLink {
-  key: 'github' | 'linkedin' | 'mail' | 'x'
+  key: 'github' | 'linkedin' | 'mail'
   label: string
+  handle: string
   href: string
 }
 
-// TODO: replace X with a real link.
+export const contactEmail = 'aditya@aurelis-digital.com'
+
 export const socials: SocialLink[] = [
-  { key: 'github', label: 'GitHub', href: 'https://github.com/Aditya-Kale018' },
+  {
+    key: 'github',
+    label: 'GitHub',
+    handle: '@Aditya-Kale018',
+    href: 'https://github.com/Aditya-Kale018',
+  },
   {
     key: 'linkedin',
     label: 'LinkedIn',
+    handle: 'in/aditya-kale-6aa978314',
     href: 'https://www.linkedin.com/in/aditya-kale-6aa978314',
   },
-  { key: 'mail', label: 'Email', href: 'mailto:aditya@aurelis-digital.com' },
-  { key: 'x', label: 'X', href: '#' },
+  {
+    key: 'mail',
+    label: 'Email',
+    handle: contactEmail,
+    href: `mailto:${contactEmail}`,
+  },
 ]
-
-export const contactEmail = 'aditya@aurelis-digital.com'

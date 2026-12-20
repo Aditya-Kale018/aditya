@@ -1,21 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Activity, ArrowLeft, ArrowRight, RadioTower } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { Activity, RadioTower } from 'lucide-react'
-import { ThemeToggle } from '../components/ThemeToggle'
-import { identity } from '../data/content'
+import { SimulatorConsole } from '../components/atelier/SimulatorConsole'
 import { projects, type LiveMetric, type LiveProcessStep } from '../data/projects'
-import { useTheme } from '../hooks/useTheme'
 
-const EASE = [0.22, 0.61, 0.36, 1] as const
-const HOME_NAV_LINKS = [
-  { href: '/#about', label: 'About' },
-  { href: '/#expertise', label: 'Expertise' },
-  { href: '/#focus', label: 'Focus' },
-  { href: '/#experience', label: 'Experience' },
-  { href: '/#projects', label: 'Projects' },
-  { href: '/#contact', label: 'Contact' },
-]
+const EASE = [0.22, 1, 0.36, 1] as const
 
 function useLiveMetric(metric: LiveMetric) {
   const [value, setValue] = useState(metric.base)
@@ -47,9 +37,20 @@ function MetricCell({ metric, index }: { metric: LiveMetric; index: number }) {
   const value = useLiveMetric(metric)
 
   return (
-    <div className={`px-3 py-4 sm:px-5 lg:px-7 ${index < 3 ? 'border-r border-ink/10' : ''}`}>
-      <div className="mb-1 text-[10.5px] text-ink/42 uppercase">{metric.label}</div>
-      <div className="text-[20px] font-semibold tabular-nums">{formatMetric(value, metric)}</div>
+    <div
+      className={`px-5 py-6 sm:px-7 ${
+        index < 3 ? 'border-b border-[#EAE9E2]/10 sm:border-r sm:border-b-0' : ''
+      } ${index === 0 ? 'border-r border-[#EAE9E2]/10' : ''} ${
+        index === 2 ? 'border-r border-[#EAE9E2]/10 border-b-0' : ''
+      }`}
+    >
+      <div className="mb-2 flex items-center gap-2 font-mono-tech text-[9.5px] tracking-[0.18em] text-[#A5A59D] uppercase">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#B9F36B]/80" />
+        <span>{metric.label}</span>
+      </div>
+      <div className="font-display text-2xl font-semibold tracking-tight text-[#EAE9E2] tabular-nums sm:text-3xl">
+        {formatMetric(value, metric)}
+      </div>
     </div>
   )
 }
@@ -64,46 +65,57 @@ function ProcessMap({
   process: LiveProcessStep[]
 }) {
   return (
-    <div className="group relative border border-ink/14 bg-ink/[0.025] p-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-ink/36 hover:shadow-[0_24px_70px_rgba(0,0,0,0.12)] sm:p-5">
-      <div className="absolute top-8 bottom-8 left-8 w-px bg-gradient-to-b from-ink via-ink/24 to-ink/8" />
-      <div className="relative grid gap-3">
-        {process.map((step, processIndex) => {
-          const isActive = processIndex === activeIndex
+    <div className="relative rounded-xl border border-[#EAE9E2]/12 bg-[#191B18]/75 p-4 backdrop-blur-sm sm:p-5">
+      <div className="mb-4 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.18em] text-[#A5A59D] uppercase">
+        <span>Architecture Pipeline</span>
+        <span className="text-[#B9F36B]">Interactive</span>
+      </div>
 
-          return (
-            <button
-              key={step.title}
-              type="button"
-              onClick={() => onSelect(processIndex)}
-              className={`relative grid min-h-[92px] gap-1.5 border px-4 py-3 pl-12 text-left transition-all duration-300 ${
-                isActive
-                  ? 'translate-x-1.5 border-ink bg-ink text-bg'
-                  : 'border-ink/14 bg-bg/[0.88] text-ink hover:translate-x-1.5 hover:border-ink hover:bg-ink hover:text-bg group-hover:border-ink/28'
-              }`}
-            >
-              <span
-                className={`absolute top-4 left-3 h-4 w-4 rounded-full border-2 transition-transform duration-300 ${
-                  isActive ? 'scale-110 border-bg bg-bg' : 'border-current bg-bg'
-                }`}
-              />
-              <span
-                className={`text-[10px] font-semibold tracking-[0.14em] uppercase ${
-                  isActive ? 'text-bg/62' : 'text-ink/42'
+      <div className="relative">
+        <div className="absolute top-6 bottom-6 left-[19px] w-px bg-gradient-to-b from-[#B9F36B]/60 via-[#EAE9E2]/15 to-transparent" />
+        <div className="relative grid gap-2.5">
+          {process.map((step, processIndex) => {
+            const isActive = processIndex === activeIndex
+
+            return (
+              <button
+                key={step.title}
+                type="button"
+                onClick={() => onSelect(processIndex)}
+                className={`relative grid gap-1 rounded-lg border px-4 py-3.5 pl-11 text-left transition-all duration-300 ${
+                  isActive
+                    ? 'border-[#B9F36B]/70 bg-[#B9F36B] text-[#10110F]'
+                    : 'border-[#EAE9E2]/10 bg-[#10110F]/80 text-[#EAE9E2] hover:border-[#B9F36B]/40 hover:bg-[#20231E]'
                 }`}
               >
-                {String(processIndex + 1).padStart(2, '0')}
-              </span>
-              <span className="text-[16px] leading-tight font-semibold">{step.title}</span>
-              <span
-                className={`text-[12px] leading-[1.45] ${
-                  isActive ? 'text-bg/72' : 'text-ink/52'
-                }`}
-              >
-                {step.detail}
-              </span>
-            </button>
-          )
-        })}
+                <span
+                  className={`absolute top-4 left-[13px] h-3.5 w-3.5 rounded-full border-2 transition-transform duration-300 ${
+                    isActive
+                      ? 'scale-110 border-[#10110F] bg-[#10110F]'
+                      : 'border-[#B9F36B]/70 bg-[#10110F]'
+                  }`}
+                />
+                <span
+                  className={`font-mono-tech text-[9.5px] font-medium tracking-[0.18em] uppercase ${
+                    isActive ? 'text-[#10110F]/70' : 'text-[#B9F36B]'
+                  }`}
+                >
+                  Layer {String(processIndex + 1).padStart(2, '0')}
+                </span>
+                <span className="font-display text-[15px] leading-tight font-semibold">
+                  {step.title}
+                </span>
+                <span
+                  className={`line-clamp-2 text-[12px] leading-[1.5] ${
+                    isActive ? 'text-[#10110F]/80' : 'text-[#A5A59D]'
+                  }`}
+                >
+                  {step.detail}
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
@@ -111,9 +123,11 @@ function ProcessMap({
 
 export function LiveProject() {
   const { slug } = useParams()
-  const project = projects.find((item) => item.slug === slug)
+  const projectIndex = projects.findIndex((item) => item.slug === slug)
+  const project = projectIndex >= 0 ? projects[projectIndex] : undefined
   const activeProject = project ?? projects[0]
-  const { theme, toggleTheme } = useTheme()
+  const nextProject = projects[(Math.max(0, projectIndex) + 1) % projects.length]
+
   const [index, setIndex] = useState(0)
   const [scrollProgress, setScrollProgress] = useState(0)
   const scrollerRef = useRef<HTMLElement | null>(null)
@@ -123,10 +137,12 @@ export function LiveProject() {
   const process = activeProject.live.process
   const stage = stages[index]
   const activeProcessIndex =
-    stage.processIndex ?? Math.min(process.length - 1, Math.floor((index * process.length) / stages.length))
+    stage.processIndex ??
+    Math.min(process.length - 1, Math.floor((index * process.length) / stages.length))
   const activeProcess = process[activeProcessIndex]
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
     setIndex(0)
     setScrollProgress(0)
     stageRefs.current = []
@@ -139,12 +155,12 @@ export function LiveProject() {
       const scroller = scrollerRef.current
       if (!scroller) return
 
-      const viewportMarker = window.innerHeight * 0.48
+      const viewportMarker = window.innerHeight * 0.45
       const nearest = stageRefs.current.reduce(
         (best, element, stageIndex) => {
           if (!element) return best
           const rect = element.getBoundingClientRect()
-          const distance = Math.abs(rect.top + rect.height * 0.36 - viewportMarker)
+          const distance = Math.abs(rect.top + rect.height * 0.35 - viewportMarker)
           return distance < best.distance ? { distance, stageIndex } : best
         },
         { distance: Number.POSITIVE_INFINITY, stageIndex: 0 },
@@ -154,7 +170,7 @@ export function LiveProject() {
 
       const rect = scroller.getBoundingClientRect()
       const travel = rect.height - window.innerHeight
-      const rawProgress = travel > 0 ? (window.innerHeight * 0.45 - rect.top) / travel : 0
+      const rawProgress = travel > 0 ? (window.innerHeight * 0.4 - rect.top) / travel : 0
       setScrollProgress(Math.min(1, Math.max(0, rawProgress)))
     }
 
@@ -193,240 +209,287 @@ export function LiveProject() {
   }
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
-      <header className="sticky top-0 z-50 border-b border-ink/12 bg-bg/95 px-3 py-4 backdrop-blur sm:px-5 lg:px-7">
-        <nav className="content-container flex items-center justify-between gap-5">
+    <motion.main
+      key={project.slug}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className="min-h-screen bg-[#10110F] pt-28 pb-20 text-[#EAE9E2] md:pt-36"
+    >
+      {/* Hero Header */}
+      <section className="atelier-shell pb-14 md:pb-20">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <Link
-            to="/"
-            className="font-extrabold whitespace-nowrap text-ink transition-colors duration-200 hover:text-ink/70"
+            to="/#work"
+            className="inline-flex items-center gap-2 font-mono-tech text-[10.5px] tracking-[0.18em] text-[#A5A59D] uppercase transition-colors hover:text-[#B9F36B]"
           >
-            {identity.name}
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Portfolio</span>
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
-            {HOME_NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-[13px] whitespace-nowrap text-ink/60 transition-colors duration-200 hover:text-ink"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#B9F36B]/30 bg-[#B9F36B]/[0.07] px-3.5 py-1.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#B9F36B] uppercase">
+            <RadioTower className="h-3.5 w-3.5" />
+            <span>Live-Simulated Walkthrough</span>
+          </span>
+        </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden items-center gap-2 text-[11px] text-ink/40 uppercase sm:flex">
-              <RadioTower size={13} strokeWidth={1.8} />
-              Live Run
-            </span>
-            <ThemeToggle theme={theme} onToggle={toggleTheme} size={15} />
-            <a
-              href="/#contact"
-              className="hidden bg-ink px-2.5 py-[5px] text-[11.5px] font-extrabold text-bg transition-colors duration-200 hover:bg-ink/85 md:inline-block"
-            >
-              Hire me
-            </a>
-          </div>
-        </nav>
-      </header>
+        <div className="mb-5 flex flex-wrap items-center gap-3 font-mono-tech text-[11px] tracking-[0.18em] text-[#B9F36B] uppercase">
+          <span>Simulator {project.num}</span>
+          <span className="text-[#EAE9E2]/30">/</span>
+          <span className="text-[#A5A59D]">{project.live.domain}</span>
+        </div>
 
-      <main>
-        <section className="content-container px-3 py-14 sm:px-5 sm:py-16 lg:px-7 lg:py-20">
-          <div className="mb-2 text-[11px] text-ink/45 uppercase">
-            Project {project.num} / {project.live.domain}
-          </div>
-          <h1 className="mb-5 max-w-[18ch] text-[clamp(2.25rem,6vw,58px)] leading-[1.03]">
-            {project.title}
-          </h1>
-          <p className="mb-4 max-w-[62ch] text-[16px] leading-[1.65] text-ink/64 sm:text-[17px]">
-            {project.live.subtitle}
-          </p>
-          <p className="max-w-[68ch] text-[14px] leading-[1.65] text-ink/48 sm:text-[15px]">
-            {project.live.note}
-          </p>
-        </section>
+        <h1 className="max-w-[16ch] font-display text-[clamp(2.6rem,7.2vw,6.2rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-[#EAE9E2]">
+          {project.title}
+        </h1>
 
-        <div className="h-[2px] bg-ink" />
+        <p className="mt-5 max-w-2xl font-serif-editorial text-[clamp(1.4rem,2.6vw,2.1rem)] leading-[1.2] text-[#EAE9E2]/85 italic">
+          {project.live.subtitle}
+        </p>
 
-        <section className="border-b border-ink/12">
-          <div className="content-container grid grid-cols-2 sm:grid-cols-4">
-            {project.live.metrics.map((metric, metricIndex) => (
-              <MetricCell key={metric.label} metric={metric} index={metricIndex} />
-            ))}
-          </div>
-        </section>
+        <p className="mt-5 max-w-2xl text-sm leading-[1.75] text-[#A5A59D] sm:text-[15px]">
+          {project.live.note}
+        </p>
+      </section>
 
-        <section ref={scrollerRef} className="content-container px-3 py-14 sm:px-5 lg:px-7 lg:py-16">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="mb-1 text-[11px] text-ink/45 uppercase">
-                {project.live.simulatorLabel}
-              </div>
-              <div className="flex items-center gap-2 text-[13px] text-ink/58">
-                <Activity size={15} strokeWidth={1.8} />
-                {project.live.systemMode} / Stage {String(index + 1).padStart(2, '0')} of{' '}
-                {stages.length}
-              </div>
+      {/* Live Telemetry Metric Strip */}
+      <section className="border-y border-[#EAE9E2]/12 bg-[#141613]">
+        <div className="atelier-shell grid grid-cols-2 px-0 sm:grid-cols-4">
+          {project.live.metrics.map((metric, metricIndex) => (
+            <MetricCell key={metric.label} metric={metric} index={metricIndex} />
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive Hands-On Control Deck */}
+      <section className="atelier-shell pt-12 md:pt-16">
+        <SimulatorConsole slug={project.slug} />
+      </section>
+
+      {/* Scroll-Driven Architecture Walkthrough */}
+      <section ref={scrollerRef} className="atelier-shell py-16 md:py-24">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="mb-1.5 font-mono-tech text-[10.5px] tracking-[0.18em] text-[#B9F36B] uppercase">
+              {project.live.simulatorLabel}
             </div>
-            <span className="border border-ink/16 px-3 py-1.5 text-[11.5px] font-semibold text-ink/62">
-              Scroll Driven
-            </span>
-          </div>
-
-          <div className="mb-8 h-[2px] w-full bg-ink/10">
-            <motion.div
-              className="h-full bg-ink"
-              initial={false}
-              animate={{ width: `${scrollProgress * 100}%` }}
-              transition={{ duration: 0.18, ease: 'linear' }}
-            />
-          </div>
-
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(380px,0.86fr)]">
-            <div className="space-y-8">
-              {stages.map((item, stageIndex) => {
-                const isActive = stageIndex === index
-
-                return (
-                  <div
-                    key={item.id}
-                    ref={(node) => {
-                      stageRefs.current[stageIndex] = node
-                    }}
-                    className={`min-h-[56vh] border-l-2 px-5 py-8 transition-colors duration-300 sm:px-7 lg:min-h-[68vh] ${
-                      isActive ? 'border-ink bg-ink/[0.035]' : 'border-ink/12'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => scrollToStage(stageIndex)}
-                      className="mb-5 text-left"
-                    >
-                      <span
-                        className={`mb-2 block text-[11px] uppercase ${
-                          isActive ? 'text-ink' : 'text-ink/38'
-                        }`}
-                      >
-                        Stage {String(stageIndex + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className={`block text-[clamp(1.7rem,4vw,42px)] leading-[1.04] font-semibold ${
-                          isActive ? 'text-ink' : 'text-ink/48'
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                    </button>
-                    <p className="max-w-[62ch] text-[15px] leading-[1.68] text-ink/62 sm:text-[17px]">
-                      {item.detail}
-                    </p>
-                    <div className="mt-8 flex flex-wrap gap-1.5">
-                      {project.stack.map((tag) => (
-                        <span
-                          key={`${item.id}-${tag}`}
-                          className={`border px-2.5 py-1 text-[11.5px] transition-colors duration-300 ${
-                            isActive
-                              ? 'border-ink/24 text-ink/70'
-                              : 'border-ink/12 text-ink/36'
-                          }`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
+            <div className="flex items-center gap-2 font-mono-tech text-xs text-[#A5A59D]">
+              <Activity className="h-3.5 w-3.5 text-[#B9F36B]" />
+              <span>
+                {project.live.systemMode} · Stage {String(index + 1).padStart(2, '0')} of{' '}
+                {String(stages.length).padStart(2, '0')}
+              </span>
             </div>
+          </div>
 
-            <div className="lg:sticky lg:top-8 lg:self-start">
-              <div className="mb-4 flex gap-1.5 overflow-x-auto pb-2">
-                {stages.map((item, stageIndex) => (
+          <span className="rounded-full border border-[#EAE9E2]/14 bg-[#191B18] px-3.5 py-1.5 font-mono-tech text-[10px] tracking-[0.16em] text-[#EAE9E2]/75 uppercase">
+            Scroll Driven
+          </span>
+        </div>
+
+        {/* Scroll Progress Rail */}
+        <div className="mb-10 h-[2px] w-full overflow-hidden rounded-full bg-[#EAE9E2]/10">
+          <motion.div
+            className="h-full bg-[#B9F36B]"
+            initial={false}
+            animate={{ width: `${scrollProgress * 100}%` }}
+            transition={{ duration: 0.16, ease: 'linear' }}
+          />
+        </div>
+
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(390px,0.86fr)] lg:gap-14">
+          {/* Left: Scrollable Stage Narrative */}
+          <div className="space-y-6">
+            {stages.map((item, stageIndex) => {
+              const isActive = stageIndex === index
+
+              return (
+                <div
+                  key={item.id}
+                  ref={(node) => {
+                    stageRefs.current[stageIndex] = node
+                  }}
+                  className={`flex min-h-[44vh] flex-col justify-center rounded-xl border p-6 transition-all duration-300 sm:p-10 lg:min-h-[58vh] ${
+                    isActive
+                      ? 'border-[#B9F36B]/55 bg-[#191B18]/85 shadow-[0_24px_80px_rgba(0,0,0,0.4)]'
+                      : 'border-[#EAE9E2]/10 bg-[#141613]/40'
+                  }`}
+                >
                   <button
-                    key={item.id}
                     type="button"
                     onClick={() => scrollToStage(stageIndex)}
-                    aria-label={`Scroll to ${item.label}`}
-                    className={`h-8 min-w-8 border text-[11px] font-semibold transition-colors duration-200 ${
-                      stageIndex === index
-                        ? 'border-ink bg-ink text-bg'
-                        : 'border-ink/16 text-ink/45 hover:border-ink/42 hover:text-ink'
+                    className="mb-5 text-left"
+                  >
+                    <span
+                      className={`mb-3 flex items-center gap-2.5 font-mono-tech text-[10.5px] tracking-[0.2em] uppercase ${
+                        isActive ? 'text-[#B9F36B]' : 'text-[#A5A59D]/60'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isActive ? 'bg-[#B9F36B] shadow-[0_0_10px_rgba(185,243,107,0.7)]' : 'bg-[#EAE9E2]/25'
+                        }`}
+                      />
+                      Stage {String(stageIndex + 1).padStart(2, '0')}
+                    </span>
+
+                    <span
+                      className={`block font-display text-[clamp(1.75rem,3.6vw,2.9rem)] leading-[1.03] font-semibold tracking-[-0.03em] transition-colors ${
+                        isActive ? 'text-[#EAE9E2]' : 'text-[#EAE9E2]/40'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+
+                  <p
+                    className={`max-w-xl text-[15px] leading-[1.75] transition-colors sm:text-base ${
+                      isActive ? 'text-[#A5A59D]' : 'text-[#A5A59D]/45'
                     }`}
                   >
-                    {String(stageIndex + 1).padStart(2, '0')}
-                  </button>
-                ))}
-              </div>
+                    {item.detail}
+                  </p>
 
-              <div className="mb-6 grid gap-4">
-                <ProcessMap
-                  activeIndex={activeProcessIndex}
-                  process={process}
-                  onSelect={scrollToProcess}
-                />
-                <div className="border border-ink/14 p-4">
-                  <div className="mb-4 text-[11px] text-ink/45 uppercase">Telemetry</div>
-                  <div className="space-y-3">
-                    {project.live.telemetry.map((item, telemetryIndex) => (
-                      <motion.div
-                        key={item}
-                        className="flex items-center justify-between gap-4 border-b border-ink/10 pb-2 text-[12.5px]"
-                        initial={false}
-                        animate={{
-                          opacity: telemetryIndex <= index % project.live.telemetry.length ? 1 : 0.42,
-                        }}
-                        transition={{ duration: 0.35, ease: EASE }}
+                  <div className="mt-8 flex flex-wrap gap-1.5">
+                    {project.stack.map((tag) => (
+                      <span
+                        key={`${item.id}-${tag}`}
+                        className={`rounded-full border px-2.5 py-1 font-mono-tech text-[10px] tracking-[0.04em] transition-colors duration-300 ${
+                          isActive
+                            ? 'border-[#EAE9E2]/18 bg-[#10110F] text-[#EAE9E2]/80'
+                            : 'border-[#EAE9E2]/8 text-[#A5A59D]/40'
+                        }`}
                       >
-                        <span className="text-ink/62">{item}</span>
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
-                      </motion.div>
+                        {tag}
+                      </span>
                     ))}
                   </div>
                 </div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${project.slug}-${activeProcess.title}`}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                >
-                  <div className="mb-2 text-[11px] text-ink/45 uppercase">
-                    Process Layer {String(activeProcessIndex + 1).padStart(2, '0')} / Stage{' '}
-                    {String(index + 1).padStart(2, '0')}
-                  </div>
-                  <h2 className="mb-3 text-[22px] leading-tight font-semibold sm:text-[26px]">
-                    {activeProcess.title}
-                  </h2>
-                  <p className="max-w-[64ch] text-[15px] leading-[1.6] text-ink/62 sm:text-[16px]">
-                    {activeProcess.detail}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {activeProcess.items.map((item) => (
-                      <span
-                        key={item}
-                        className="border border-ink/14 px-2.5 py-1 text-[11.5px] text-ink/58"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+              )
+            })}
           </div>
-        </section>
-      </main>
 
-      <footer className="content-container flex flex-wrap items-center justify-between gap-3 border-t border-ink/12 px-3 py-6 text-[11.5px] text-ink/40 uppercase sm:px-5 lg:px-7">
-        <span>Simulated walkthrough / not live production data</span>
-        <Link to="/" className="transition-colors duration-200 hover:text-ink">
-          Back to portfolio
+          {/* Right: Sticky Interactive Pipeline + Telemetry */}
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            {/* Quick Stage Switcher */}
+            <div className="mb-4 flex gap-1.5 overflow-x-auto pb-2">
+              {stages.map((item, stageIndex) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToStage(stageIndex)}
+                  aria-label={`Scroll to ${item.label}`}
+                  className={`h-8 min-w-9 rounded-full border font-mono-tech text-[10.5px] font-medium transition-colors duration-200 ${
+                    stageIndex === index
+                      ? 'border-[#B9F36B] bg-[#B9F36B] text-[#10110F]'
+                      : 'border-[#EAE9E2]/14 bg-[#191B18] text-[#A5A59D] hover:border-[#B9F36B]/50 hover:text-[#EAE9E2]'
+                  }`}
+                >
+                  {String(stageIndex + 1).padStart(2, '0')}
+                </button>
+              ))}
+            </div>
+
+            <div className="mb-6 grid gap-4">
+              <ProcessMap
+                activeIndex={activeProcessIndex}
+                process={process}
+                onSelect={scrollToProcess}
+              />
+
+              {/* Telemetry Console */}
+              <div className="rounded-xl border border-[#EAE9E2]/12 bg-[#141613] p-5">
+                <div className="mb-4 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.18em] text-[#A5A59D] uppercase">
+                  <span>Telemetry Stream</span>
+                  <span className="flex items-center gap-1.5 text-[#B9F36B]">
+                    <span className="eyebrow-dot animate-slow-pulse" />
+                    Nominal
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {project.live.telemetry.map((item, telemetryIndex) => {
+                    const lit = telemetryIndex <= index % project.live.telemetry.length
+                    return (
+                      <motion.div
+                        key={item}
+                        className="flex items-center justify-between gap-4 border-b border-[#EAE9E2]/8 pb-2.5 font-mono-tech text-[11.5px] last:border-b-0 last:pb-0"
+                        initial={false}
+                        animate={{ opacity: lit ? 1 : 0.35 }}
+                        transition={{ duration: 0.3, ease: EASE }}
+                      >
+                        <span className="text-[#EAE9E2]/85">{item}</span>
+                        <span
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            lit ? 'bg-[#B9F36B]' : 'bg-[#EAE9E2]/30'
+                          }`}
+                        />
+                      </motion.div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Active Process Detail Card */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${project.slug}-${activeProcess.title}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: EASE }}
+                className="rounded-xl border border-[#EAE9E2]/12 bg-[#191B18]/75 p-5"
+              >
+                <div className="mb-2 font-mono-tech text-[10px] tracking-[0.18em] text-[#B9F36B] uppercase">
+                  Process Layer {String(activeProcessIndex + 1).padStart(2, '0')} · Stage{' '}
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+                <h2 className="font-display text-xl font-semibold text-[#EAE9E2]">
+                  {activeProcess.title}
+                </h2>
+                <p className="mt-2 text-sm leading-[1.65] text-[#A5A59D]">{activeProcess.detail}</p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {activeProcess.items.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-[#EAE9E2]/12 bg-[#10110F] px-2.5 py-1 font-mono-tech text-[10px] text-[#EAE9E2]/78"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* Next Simulator Navigation */}
+      <section className="atelier-shell border-t border-[#EAE9E2]/12 pt-14">
+        <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#A5A59D] uppercase">
+          Next Interactive Simulator
+        </div>
+        <Link
+          to={`/simulators/${nextProject.slug}`}
+          data-cursor="NEXT"
+          className="group mt-3 flex flex-wrap items-center justify-between gap-4"
+        >
+          <span className="font-display text-[clamp(1.8rem,4.8vw,3.8rem)] font-semibold tracking-[-0.035em] text-[#EAE9E2] transition-colors group-hover:text-[#B9F36B]">
+            {nextProject.title}
+          </span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#EAE9E2]/20 transition-all group-hover:border-[#B9F36B] group-hover:bg-[#B9F36B] group-hover:text-[#10110F]">
+            <ArrowRight className="h-5 w-5" />
+          </span>
         </Link>
-      </footer>
-    </div>
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#EAE9E2]/10 pt-6 font-mono-tech text-[10.5px] tracking-[0.14em] text-[#A5A59D] uppercase">
+          <span>Simulated walkthrough · not live production telemetry</span>
+          <Link to="/" className="transition-colors hover:text-[#B9F36B]">
+            Back to portfolio
+          </Link>
+        </div>
+      </section>
+    </motion.main>
   )
 }
