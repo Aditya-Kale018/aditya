@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown } from 'lucide-react'
 import heroMonolith from '../../assets/generated/hero-monolith.jpg'
 import { identity } from '../../data/portfolio'
+import { Hero3DObject } from './Hero3DObject'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -51,8 +52,9 @@ export function CinematicHero() {
     let width = 0
     let height = 0
     let rafId = 0
+    let visible = true
 
-    const motes = Array.from({ length: 28 }, () => ({
+    const motes = Array.from({ length: 18 }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: 0.6 + Math.random() * 1.4,
@@ -64,7 +66,7 @@ export function CinematicHero() {
     const resize = () => {
       width = canvas.clientWidth
       height = canvas.clientHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.max(1, Math.floor(width * dpr))
       canvas.height = Math.max(1, Math.floor(height * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -74,6 +76,10 @@ export function CinematicHero() {
     window.addEventListener('resize', resize)
 
     const tick = () => {
+      if (!visible) {
+        rafId = 0
+        return
+      }
       ctx.clearRect(0, 0, width, height)
       for (const m of motes) {
         m.x = (m.x + m.vx) % 1
@@ -85,10 +91,20 @@ export function CinematicHero() {
       }
       rafId = requestAnimationFrame(tick)
     }
-    tick()
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !rafId) rafId = requestAnimationFrame(tick)
+      else if (!visible && rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+    })
+    io.observe(canvas)
 
     return () => {
       cancelAnimationFrame(rafId)
+      io.disconnect()
       window.removeEventListener('resize', resize)
     }
   }, [])
@@ -194,13 +210,17 @@ export function CinematicHero() {
         </div>
       </div>
 
-      {/* Center Expressive Headline */}
+      {/* Center Expressive Headline + 3D Geometric Sculpture */}
       <div ref={contentRef} className="atelier-shell relative z-10 my-auto py-12 md:py-16">
-        <p className="hero-fade mb-6 font-mono-tech text-[10.5px] tracking-[0.24em] text-[#B9F36B] uppercase md:text-[11px]">
+        <div className="pointer-events-none absolute -top-12 right-0 hidden h-[420px] w-[420px] opacity-95 lg:block xl:h-[500px] xl:w-[500px]">
+          <Hero3DObject />
+        </div>
+
+        <p className="hero-fade relative mb-6 font-mono-tech text-[10.5px] tracking-[0.24em] text-[#B9F36B] uppercase md:text-[11px]">
           {identity.descriptor}
         </p>
 
-        <h1 className="font-display text-[clamp(2.9rem,9.2vw,8.4rem)] leading-[0.9] font-semibold tracking-[-0.04em] text-[#EAE9E2]">
+        <h1 className="relative font-display text-[clamp(2.9rem,9.2vw,8.4rem)] leading-[0.9] font-semibold tracking-[-0.04em] text-[#EAE9E2]">
           <span className="mask-clip">
             <span className="hero-reveal-line block">{identity.heroHeadlineLine1}</span>
           </span>

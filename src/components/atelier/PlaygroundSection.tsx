@@ -21,11 +21,12 @@ function GravityLab() {
     let width = 0
     let height = 0
     let rafId = 0
+    let visible = false
     const pointer = { x: 0, y: 0, active: false }
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       width = rect.width
       height = rect.height
       canvas.width = Math.max(1, Math.floor(width * dpr))
@@ -36,7 +37,7 @@ function GravityLab() {
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
 
-    const particles = Array.from({ length: 140 }, (_, i) => ({
+    const particles = Array.from({ length: 100 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * 1.4,
@@ -58,6 +59,10 @@ function GravityLab() {
     canvas.addEventListener('pointerleave', onLeave)
 
     const tick = () => {
+      if (!visible) {
+        rafId = 0
+        return
+      }
       ctx.fillStyle = 'rgba(16, 17, 15, 0.24)'
       ctx.fillRect(0, 0, width, height)
 
@@ -98,10 +103,20 @@ function GravityLab() {
 
       rafId = requestAnimationFrame(tick)
     }
-    tick()
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !rafId) rafId = requestAnimationFrame(tick)
+      else if (!visible && rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+    })
+    io.observe(canvas)
 
     return () => {
       cancelAnimationFrame(rafId)
+      io.disconnect()
       ro.disconnect()
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerleave', onLeave)

@@ -30,10 +30,15 @@ export function CustomCursor() {
     let ringY = -100
     let rafId = 0
 
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick)
+    }
+
     const onMove = (e: MouseEvent) => {
       mouseX = e.clientX
       mouseY = e.clientY
       setVisible(true)
+      schedule()
 
       const target = e.target as HTMLElement | null
       const labeled = target?.closest('[data-cursor]') as HTMLElement | null
@@ -53,8 +58,10 @@ export function CustomCursor() {
     const onUp = () => setPressed(false)
 
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.16
-      ringY += (mouseY - ringY) * 0.16
+      const dx = mouseX - ringX
+      const dy = mouseY - ringY
+      ringX += dx * 0.22
+      ringY += dy * 0.22
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`
@@ -62,14 +69,18 @@ export function CustomCursor() {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
       }
-      rafId = requestAnimationFrame(tick)
+
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+        rafId = requestAnimationFrame(tick)
+      } else {
+        rafId = 0
+      }
     }
 
     window.addEventListener('mousemove', onMove, { passive: true })
     document.addEventListener('mouseleave', onLeave)
     window.addEventListener('mousedown', onDown)
     window.addEventListener('mouseup', onUp)
-    rafId = requestAnimationFrame(tick)
 
     return () => {
       document.body.classList.remove('has-custom-cursor')

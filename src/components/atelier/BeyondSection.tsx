@@ -105,6 +105,7 @@ export function BeyondSection() {
                 src={IMAGE_MAP[cinemaItem.imageKey!]}
                 alt="Empty dark brutalist cinema projection beam cutting through soft atmospheric dust"
                 loading="lazy"
+                decoding="async"
                 className="beyond-parallax h-[112%] w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10110F]/85 via-transparent to-transparent" />
@@ -132,6 +133,7 @@ export function BeyondSection() {
                   src={IMAGE_MAP[writingItem.imageKey!]}
                   alt="Minimalist matte-black fountain pen and dark notebook under late-night shadow stripes"
                   loading="lazy"
+                  decoding="async"
                   className="beyond-parallax h-[112%] w-full object-cover"
                 />
               </div>
@@ -157,6 +159,7 @@ export function BeyondSection() {
                   src={IMAGE_MAP[exploreItem.imageKey!]}
                   alt="Abstract prism refraction study with ivory and faint lime caustics on matte black concrete"
                   loading="lazy"
+                  decoding="async"
                   className="beyond-parallax h-[112%] w-full object-cover"
                 />
               </div>

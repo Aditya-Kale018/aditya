@@ -34,10 +34,11 @@ export function ProjectArtwork({ variant, className = '' }: ProjectArtworkProps)
     let t = 0
     let hoverX = 0.5
     let hoverY = 0.5
+    let isVisible = false
 
     const resize = () => {
       const rect = container.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       width = rect.width
       height = rect.height
       canvas.width = Math.max(1, Math.floor(width * dpr))
@@ -551,7 +552,7 @@ export function ProjectArtwork({ variant, className = '' }: ProjectArtworkProps)
       ctx.stroke()
     }
 
-    const render = () => {
+    const drawFrame = () => {
       if (variant === 'caseease') drawCaseEase()
       else if (variant === 'sentry') drawSentry()
       else if (variant === 'groupledger') drawGroupLedger()
@@ -559,17 +560,40 @@ export function ProjectArtwork({ variant, className = '' }: ProjectArtworkProps)
       else if (variant === 'senate') drawSenate()
       else if (variant === 'power') drawPower()
       else drawUrbanPulse()
+    }
 
+    const render = () => {
+      if (!isVisible) {
+        rafId = 0
+        return
+      }
+      drawFrame()
       if (!reducedMotion) {
         t += 0.016
         rafId = requestAnimationFrame(render)
       }
     }
 
-    render()
+    // Draw one initial frame immediately, then only animate while visible on screen
+    drawFrame()
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting
+        if (isVisible && !rafId && !reducedMotion) {
+          rafId = requestAnimationFrame(render)
+        } else if (!isVisible && rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { rootMargin: '120px 0px' },
+    )
+    io.observe(container)
 
     return () => {
       cancelAnimationFrame(rafId)
+      io.disconnect()
       ro.disconnect()
       container.removeEventListener('pointermove', onMove)
     }
