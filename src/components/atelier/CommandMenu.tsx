@@ -26,9 +26,10 @@ interface CommandItem {
 interface CommandMenuProps {
   open: boolean
   onClose: () => void
+  onReplayIntro?: () => void
 }
 
-export function CommandMenu({ open, onClose }: CommandMenuProps) {
+export function CommandMenu({ open, onClose, onReplayIntro }: CommandMenuProps) {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
@@ -185,8 +186,23 @@ export function CommandMenu({ open, onClose }: CommandMenuProps) {
         icon: <Copy className="h-4 w-4" />,
         action: copyEmail,
       },
+      ...(onReplayIntro
+        ? [
+            {
+              id: 'action-replay-intro',
+              group: 'Quick Actions',
+              label: 'Replay 3D Monolith Intro',
+              hint: '3D',
+              icon: <Sparkles className="h-4 w-4" />,
+              action: () => {
+                onClose()
+                onReplayIntro()
+              },
+            },
+          ]
+        : []),
     ],
-    [copied, navigate],
+    [copied, navigate, onReplayIntro],
   )
 
   const filtered = useMemo(() => {
