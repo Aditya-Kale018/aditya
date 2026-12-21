@@ -20,21 +20,11 @@ function App() {
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-    if (window.location.pathname !== '/') return false
-    try {
-      return sessionStorage.getItem('ak-intro-seen') !== '1'
-    } catch {
-      return true
-    }
+    return window.location.pathname === '/'
   })
 
   const finishIntro = useCallback(() => {
     setShowIntro(false)
-    try {
-      sessionStorage.setItem('ak-intro-seen', '1')
-    } catch {
-      // ignore
-    }
   }, [])
 
   const replayIntro = useCallback(() => {
